@@ -1,0 +1,124 @@
+Got it ✅ — let me summarize the whole discussion in a clean structure so you don’t lose the key points:
+
+Domain Understanding
+
+Account
+
+Represents the customer (e.g., Deloitte, JP Morgan).
+
+Each account has a unique Account ID.
+
+Opportunity
+
+Tied to one account.
+
+An account can have multiple opportunities.
+
+Example: Deloitte may have Pharmacy as one opportunity, Healthcare as another.
+
+Quote
+
+Belongs to an opportunity.
+
+Quote contains quote lines (line items being sold).
+
+Quote Line
+
+Each quote line can be one of:
+
+Solution
+
+Product
+
+Component
+
+Hierarchy:
+
+Solution → Products → Components
+
+
+A product may also exist standalone (not under a solution).
+
+Components exist only under a product.
+
+Data Model (MongoDB design)
+
+Opportunity Collection
+
+Stores opportunity-level data.
+
+Has accountId to map to customer.
+
+Has opportunityId.
+
+Quote Collection
+
+Each quote has opportunityId (foreign key).
+
+Stores quote-level data.
+
+Contains quote lines.
+
+Quote Line (Flat in DB, Hierarchical for UI)
+
+Stored as flat entries in DB.
+
+Example fields:
+
+quoteLineId
+
+type (solution / product / component)
+
+solutionId (if belongs under a solution)
+
+productId (if belongs under a product)
+
+For UI, backend must assemble:
+
+Solution
+  └── Products
+        └── Components
+
+Frontend / API Requirement
+
+Solution View
+
+Fetch all quote lines where type = solution.
+
+For each solution, nest its products → components.
+
+Product View
+
+Fetch all quote lines where type = product.
+
+Show them directly (standalone or under solution).
+
+Versioning
+
+If SFGO sends a new notification for the same opportunityId:
+
+Treat as an update → create a new version (v2, v3…).
+
+Changes could include added/removed products/components.
+
+Reason for Separate Collections
+
+Keeping opportunity and quote in separate collections avoids:
+
+Large, ever-growing documents (since opportunities keep coming).
+
+Easier deletes/updates and better scaling.
+
+Flat quote lines in DB → flexibility.
+
+Nested hierarchy built only for UI responses.
+
+✅ So in short:
+
+Account → Opportunities → Quotes → Quote Lines (Solution/Product/Component).
+
+Flat in DB, hierarchical for UI.
+
+Versioning handled per opportunity.
+
+Do you want me to draw the JSON schema (hierarchical + DB flat structure) side by side so you can see the difference clearly?
